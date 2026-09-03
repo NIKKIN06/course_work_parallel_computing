@@ -67,3 +67,8 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Local corpus and machine-specific Compose settings
+/data/*
+!/data/.gitkeep
+/.env
