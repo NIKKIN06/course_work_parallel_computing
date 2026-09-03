@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
+option(BUILD_SHARED_LIBS "Build third-party libraries as shared libraries" OFF)
 
 FetchContent_Declare(
     asio
@@ -42,7 +43,7 @@ set(CROW_BUILD_TESTS OFF CACHE BOOL "Disable tests" FORCE)
 FetchContent_Declare(
     crow
     GIT_REPOSITORY https://github.com/CrowCpp/Crow.git
-    GIT_TAG master
+    GIT_TAG dd972521f312194584ea36d56c883be176a9154e
 )
 FetchContent_MakeAvailable(crow)
 
