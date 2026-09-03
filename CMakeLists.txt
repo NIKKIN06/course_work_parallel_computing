@@ -5,6 +5,21 @@ project(course_work_parallel_computing)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(Threads REQUIRED)
+add_library(search_core STATIC src/ThreadPool.cpp)
+target_include_directories(search_core PUBLIC src)
+target_link_libraries(search_core PUBLIC Threads::Threads)
+if(MSVC)
+    target_compile_options(search_core PUBLIC /utf-8 /W4 /EHsc)
+else()
+    target_compile_options(search_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+option(BUILD_NETWORK_APPS "Build HTTP server and CLI (requires dependencies)" ON)
+if(NOT BUILD_NETWORK_APPS)
+    return()
+endif()
+
 include(FetchContent)
 option(BUILD_SHARED_LIBS "Build third-party libraries as shared libraries" OFF)
 
@@ -47,9 +62,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(crow)
 
-add_executable(search_server src/main.cpp src/ThreadPool.cpp)
+add_executable(search_server src/main.cpp)
 
 target_link_libraries(search_server PRIVATE 
+    search_core
     Crow::Crow 
     nlohmann_json::nlohmann_json 
     cpr::cpr
