@@ -3,8 +3,23 @@
 #include <algorithm>
 
 ThreadPool::ThreadPool(size_t num_threads) : stop(false), paused(false) {
-    for (size_t i = 0; i < num_threads; ++i) {
-        workers.emplace_back(&ThreadPool::worker_routine, this);
+    if (num_threads == 0) {
+        throw std::invalid_argument("Thread count must be positive");
+    }
+    try {
+        for (size_t i = 0; i < num_threads; ++i) {
+            workers.emplace_back(&ThreadPool::worker_routine, this);
+        }
+    } catch (...) {
+        {
+            std::lock_guard<std::mutex> lock(queue_mutex);
+            stop = true;
+        }
+        cv.notify_all();
+        for (auto& worker : workers) {
+            worker.join();
+        }
+        throw;
     }
 }
 
@@ -40,7 +55,14 @@ void ThreadPool::worker_routine() {
             tasks.pop();
         }
 
-        task();
+        try {
+            task();
+        } catch (...) {
+            std::lock_guard<std::mutex> lock(queue_mutex);
+            if (!first_exception) {
+                first_exception = std::current_exception();
+            }
+        }
 
         {
             std::unique_lock<std::mutex> lock(queue_mutex);
@@ -72,13 +94,14 @@ void ThreadPool::stop_immediately() {
         std::unique_lock<std::mutex> lock(queue_mutex);
         stop = true;
 
-        active_tasks = std::max(0, active_tasks - static_cast<int>(tasks.size()));
+        active_tasks -= tasks.size();
 
         std::queue<std::function<void()>> empty_queue;
         std::swap(tasks, empty_queue);
     }
 
     cv.notify_all();
+    cv_active_tasks_finished.notify_all();
 }
 
 size_t ThreadPool::get_threads_count() const {
@@ -88,4 +111,9 @@ size_t ThreadPool::get_threads_count() const {
 void ThreadPool::wait_all() {
     std::unique_lock<std::mutex> lock(queue_mutex);
     cv_active_tasks_finished.wait(lock, [this]() { return active_tasks == 0; });
+    auto error = std::exchange(first_exception, nullptr);
+    lock.unlock();
+    if (error) {
+        std::rethrow_exception(error);
+    }
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <condition_variable>
+#include <exception>
 #include <functional>
 #include <mutex>
 #include <queue>
@@ -20,7 +21,8 @@ class ThreadPool {
     bool stop;
     bool paused;
 
-    int active_tasks{0};
+    size_t active_tasks{0};
+    std::exception_ptr first_exception;
     std::condition_variable cv_active_tasks_finished;
 
     void worker_routine();
