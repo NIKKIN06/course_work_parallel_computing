@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Threads REQUIRED)
-add_library(search_core STATIC src/ThreadPool.cpp src/InvertedIndex.cpp)
+add_library(search_core STATIC src/ThreadPool.cpp src/InvertedIndex.cpp src/SearchEngine.cpp)
 target_include_directories(search_core PUBLIC src)
 target_link_libraries(search_core PUBLIC Threads::Threads)
 if(MSVC)
