@@ -6,7 +6,9 @@
 #include <future>
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <nlohmann/json.hpp>
+#include <unordered_map>
 
 #include "OllamaClient.h"
 #include "SearchEngine.h"
@@ -69,6 +71,20 @@ double elapsed(std::chrono::steady_clock::time_point start) {
         .count();
 }
 
+struct SocketSession {
+    std::mutex mutex;
+    crow::websocket::connection* connection;
+    bool busy = false;
+
+    explicit SocketSession(crow::websocket::connection& connection) : connection(&connection) {}
+
+    void send(const Json& message) {
+        std::lock_guard lock(mutex);
+        if (connection) {
+            connection->send_text(message.dump(-1, ' ', false, Json::error_handler_t::replace));
+        }
+    }
+};
 }  // namespace
 
 int main() {
@@ -80,6 +96,9 @@ int main() {
         if (worker_count < 1 || worker_count > 256) {
             throw std::invalid_argument("SEARCH_THREADS must be between 1 and 256");
         }
+        std::mutex sessions_mutex;
+        std::unordered_map<crow::websocket::connection*, std::shared_ptr<SocketSession>> sessions;
+        // Destroy workers before the sessions, Ollama client and engine they use.
         ThreadPool workers(worker_count);
         crow::SimpleApp app;
 
@@ -141,6 +160,67 @@ int main() {
                     return json_response(result.get());
                 } catch (const std::exception& error) {
                     return error_response(error);
+                }
+            });
+
+        CROW_WEBSOCKET_ROUTE(app, "/ws/search")
+            .onopen([&](crow::websocket::connection& connection) {
+                std::lock_guard lock(sessions_mutex);
+                sessions[&connection] = std::make_shared<SocketSession>(connection);
+            })
+            .onclose([&](crow::websocket::connection& connection, const std::string&, uint16_t) {
+                std::lock_guard lock(sessions_mutex);
+                const auto it = sessions.find(&connection);
+                if (it != sessions.end()) {
+                    const auto session = it->second;
+                    std::lock_guard session_lock(session->mutex);
+                    session->connection = nullptr;
+                    sessions.erase(it);
+                }
+            })
+            .onmessage([&](crow::websocket::connection& connection, const std::string& message,
+                           bool binary) {
+                std::shared_ptr<SocketSession> session;
+                {
+                    std::lock_guard lock(sessions_mutex);
+                    session = sessions.at(&connection);
+                }
+                try {
+                    if (binary) {
+                        throw std::invalid_argument("Expected a text JSON message");
+                    }
+                    const auto query = parse_query(parse_body(message));
+                    engine.require_ready();
+                    {
+                        std::lock_guard lock(session->mutex);
+                        if (session->busy) {
+                            throw SearchConflict("A search is already running on this connection");
+                        }
+                        session->busy = true;
+                    }
+                    workers.add_task([&, session, query]() {
+                        try {
+                            const auto expanded = ollama.expand(query);
+                            session->send(
+                                {{"stage", "query_expansion"},
+                                 {"data", {{"original", query}, {"expanded_terms", expanded}}}});
+                            auto terms = InvertedIndex::tokenize(query);
+                            terms.insert(terms.end(), expanded.begin(), expanded.end());
+                            const auto start = std::chrono::steady_clock::now();
+                            const auto results = results_json(engine.search(terms));
+                            session->send(
+                                {{"stage", "keyword_search"},
+                                 {"data", {{"results", results}, {"time_ms", elapsed(start)}}}});
+                            session->send({{"stage", "done"}});
+                        } catch (const std::exception& error) {
+                            session->send(
+                                {{"stage", "error"}, {"data", {{"error", error.what()}}}});
+                        }
+                        std::lock_guard lock(session->mutex);
+                        session->busy = false;
+                    });
+                } catch (const std::exception& error) {
+                    session->send({{"stage", "error"}, {"data", {{"error", error.what()}}}});
                 }
             });
 
