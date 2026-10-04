@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <fstream>
 #include <future>
 #include <iostream>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
+#include <sstream>
 #include <unordered_map>
 
 #include "OllamaClient.h"
@@ -101,6 +103,18 @@ int main() {
         // Destroy workers before the sessions, Ollama client and engine they use.
         ThreadPool workers(worker_count);
         crow::SimpleApp app;
+
+        CROW_ROUTE(app, "/")([]() {
+            std::ifstream file(environment("WEB_ROOT", "web") + "/index.html");
+            if (!file) {
+                return crow::response(500, "Web UI file is unavailable");
+            }
+            std::ostringstream content;
+            content << file.rdbuf();
+            crow::response response(content.str());
+            response.set_header("Content-Type", "text/html; charset=utf-8");
+            return response;
+        });
 
         CROW_ROUTE(app, "/api/health")([&]() {
             try {

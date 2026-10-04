@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пошук у текстовому корпусі</title>
+<style>
+  body { max-width: 880px; margin: 48px auto; padding: 0 20px; font: 17px/1.6 system-ui; color: #172b3a; background: #f7f9fa; }
+  h1 { line-height: 1.2; }
+  form { display: flex; gap: 12px; }
+  input, button { padding: 12px; font: inherit; border: 1px solid #9baeb9; border-radius: 5px; }
+  input { flex: 1; min-width: 0; }
+  button { background: #164f70; color: white; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  li { margin: 8px 0; }
+  article { background: white; padding: 20px; margin: 12px 0; border: 1px solid #d9e2e6; border-radius: 5px; }
+  article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #error { color: #a02222; }
+</style>
+<h1>Пошук у текстовому корпусі</h1>
+<p>Введіть англомовний запит. Пошук доповнить його спорідненими словами та знайде документи.</p>
+<form id="form">
+  <input id="query" aria-label="Пошуковий запит" placeholder="Наприклад: sea adventure" required maxlength="4096">
+  <button id="submit">Знайти</button>
+</form>
+<ol aria-label="Етапи пошуку">
+  <li id="expansion">Розширення запиту — очікується</li>
+  <li id="keyword">Пошук за словами — очікується</li>
+  <li id="done">Завершення — очікується</li>
+</ol>
+<p id="error" role="alert"></p>
+<p id="summary" aria-live="polite"></p>
+<section id="results" aria-label="Результати пошуку"></section>
+<script>
+const element = id => document.getElementById(id);
+let socket;
+element('form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (socket) socket.close();
+  element('error').textContent = '';
+  element('summary').textContent = '';
+  element('results').replaceChildren();
+  element('expansion').textContent = 'Розширення запиту — виконується';
+  element('keyword').textContent = 'Пошук за словами — очікується';
+  element('done').textContent = 'Завершення — очікується';
+  element('submit').disabled = true;
+  const current = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws/search`);
+  socket = current;
+  let finished = false;
+  current.onopen = () => current.send(JSON.stringify({query: element('query').value}));
+  current.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.stage === 'query_expansion') {
+      const terms = message.data.expanded_terms;
+      element('expansion').textContent = terms.length
+        ? `Розширення завершено: ${terms.join(', ')}`
+        : 'Розширення не отримано — використано початковий запит';
+      element('keyword').textContent = 'Пошук за словами — виконується';
+    } else if (message.stage === 'keyword_search') {
+      element('keyword').textContent = `Пошук завершено за ${message.data.time_ms.toFixed(1)} мс`;
+      element('summary').textContent = `Знайдено документів: ${message.data.results.length}`;
+      const fragment = document.createDocumentFragment();
+      for (const result of message.data.results) {
+        const article = document.createElement('article');
+        const title = document.createElement('strong');
+        title.textContent = `${result.doc_id} · оцінка ${result.score}`;
+        const snippet = document.createElement('p');
+        snippet.textContent = result.snippet;
+        article.append(title, snippet);
+        fragment.append(article);
+      }
+      element('results').append(fragment);
+    } else if (message.stage === 'done') {
+      finished = true;
+      element('done').textContent = 'Пошук завершено';
+      element('submit').disabled = false;
+      current.close();
+    } else if (message.stage === 'error') {
+      finished = true;
+      element('error').textContent = message.data.error;
+      element('submit').disabled = false;
+      current.close();
+    }
+  };
+  current.onerror = () => { element('error').textContent = 'Не вдалося з’єднатися із сервером.'; };
+  current.onclose = () => {
+    if (socket !== current) return;
+    element('submit').disabled = false;
+    if (!finished && !element('error').textContent) element('error').textContent = 'З’єднання закрито до завершення пошуку.';
+  };
+});
+</script>
+</html>
