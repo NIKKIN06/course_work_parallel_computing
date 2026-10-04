@@ -78,3 +78,9 @@ target_link_libraries(search_server PRIVATE
     nlohmann_json::nlohmann_json 
     cpr::cpr
 )
+
+add_executable(search src/search.cpp)
+target_link_libraries(search PRIVATE nlohmann_json::nlohmann_json cpr::cpr)
+if(MSVC)
+    target_compile_options(search PRIVATE /utf-8 /EHsc)
+endif()
