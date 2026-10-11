@@ -1,0 +1,10 @@
+.git
+build
+build-*
+data
+.env
+.vscode
+docs
+tools
+__pycache__
+*.zip
