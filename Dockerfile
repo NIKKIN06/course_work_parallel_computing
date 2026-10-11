@@ -11,9 +11,11 @@ WORKDIR /app
 
 COPY CMakeLists.txt .
 COPY src/ ./src/
+COPY tests/ ./tests/
 
-RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF \
-    && cmake --build build -j2
+RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+    && cmake --build build -j2 \
+    && ctest --test-dir build --output-on-failure
 
 FROM ubuntu:24.04
 
