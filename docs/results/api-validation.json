@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "ollama": "local test double, not a real LLM",
+  "documents": 3,
+  "maximum_parallel_generate": 1,
+  "checks": [
+    "REST contracts",
+    "validation",
+    "WebSocket stages",
+    "concurrent clients",
+    "early disconnect",
+    "invalid LLM JSON",
+    "offline fallback",
+    "CLI",
+    "Web UI delivery"
+  ]
+}

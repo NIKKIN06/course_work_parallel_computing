@@ -1,0 +1,32 @@
+{
+  "stage_sequence": [
+    "query_expansion",
+    "keyword_search",
+    "done"
+  ],
+  "expansion": {
+    "expanded_terms": [
+      "astronomy",
+      "telescope"
+    ],
+    "original": "astronomy telescope"
+  },
+  "documents_found": 507,
+  "sample": [
+    {
+      "doc_id": "1013.txt",
+      "score": 2,
+      "snippet": "darkness! I tried to recall the fragmentary knowledge of astronomy I had\r"
+    },
+    {
+      "doc_id": "1043.txt",
+      "score": 2,
+      "snippet": "Astronomy was ardently studied at Alexandria, and was fortunately\r"
+    },
+    {
+      "doc_id": "1185.txt",
+      "score": 2,
+      "snippet": "Meantime, through the cultivation of astronomy, geography, and other\r"
+    }
+  ]
+}

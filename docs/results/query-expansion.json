@@ -1,0 +1,22 @@
+{
+  "query": "space movies",
+  "expanded_terms": [
+    "space",
+    "movies",
+    "space",
+    "fiction",
+    "space",
+    "travel",
+    "space",
+    "adventures",
+    "space",
+    "exploration"
+  ],
+  "additional_terms": [
+    "adventures",
+    "exploration",
+    "fiction",
+    "travel"
+  ],
+  "documents_found": 2453
+}

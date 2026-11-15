@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "environment": "Docker Linux/GCC Release",
+  "health": {
+    "ollama": true,
+    "status": "ok"
+  },
+  "index": {
+    "documents_indexed": 2808,
+    "status": "ok",
+    "time_ms": 94535.01075
+  },
+  "stats": {
+    "documents": 2808,
+    "index_build_time_ms": 94535.01075,
+    "threads_used": 4
+  },
+  "results": 507,
+  "websocket_stages": [
+    "query_expansion",
+    "keyword_search",
+    "done"
+  ]
+}

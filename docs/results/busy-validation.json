@@ -1,0 +1,16 @@
+[
+  {
+    "path": "/api/stats",
+    "status": 409,
+    "body": {
+      "error": "Index is being built"
+    }
+  },
+  {
+    "path": "/api/search",
+    "status": 409,
+    "body": {
+      "error": "Index is not ready; build it before searching"
+    }
+  }
+]

@@ -1,0 +1,14 @@
+﻿{
+    "ollama_model":  "qwen2.5:0.5b",
+    "server":  "Native Windows/MSVC Release, Ollama in Docker Desktop",
+    "memory":  {
+                   "TotalPhysicalMemory":  16831901696
+               },
+    "docker_memory_bytes":  8154398720,
+    "docker_cpus":  12,
+    "cpu":  {
+                "Name":  "12th Gen Intel(R) Core(TM) i5-12450H",
+                "NumberOfCores":  8,
+                "NumberOfLogicalProcessors":  12
+            }
+}
