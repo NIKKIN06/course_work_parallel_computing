@@ -22,7 +22,10 @@
 | `src/` | Сервер, пул потоків, індекс, клієнт Ollama та CLI |
 | `web/` | Браузерний клієнт |
 | `tests/` | Тести ядра й контрольні документи |
-| `tools/` | Підготовка даних |
+| `tools/` | Підготовка даних, перевірка API, вимірювання та побудова графіків |
+| `docs/` | Модель системи (Mermaid), протоколи та результати |
+
+Детальна модель: [docs/architecture.md](docs/architecture.md).
 
 ## Дані та запуск
 
@@ -226,14 +229,36 @@ build/Release/search.exe 'sea adventure'.
 ASCII-літери та цифри з приведенням літер до нижнього регістру.
 TF-IDF/BM25 і семантичний векторний пошук не застосовуються.
 
-## Локальне збирання
+
+## Локальне збирання і перевірки
 
 Потрібні CMake, Git і компілятор C++20. Перший запуск CMake отримує залежності.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=ON
 cmake --build build --config Release --parallel 2
+ctest --test-dir build -C Release --output-on-failure
 ```
+
+Для перевірок ядра без завантаження бібліотек:
+
+```bash
+cmake -S . -B build/core-check -DBUILD_NETWORK_APPS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core-check --config Release
+ctest --test-dir build/core-check -C Release --output-on-failure
+```
+
+Контракти API, WebSocket, CLI, конкурентні запити та відмови Ollama перевіряє
+скрипт зі стандартною бібліотекою Python:
+
+```bash
+python tools/check_api.py --server build/search_server --cli build/search
+```
+
+Для Visual Studio шляхи — `build/Release/search_server.exe` і
+`build/Release/search.exe`. Тест використовує локальний імітатор Ollama.
+Роботу справжньої моделі перевіряйте через `/ws/search`: повідомлення
+`query_expansion` містить фактично отримані слова.
 
 Для локального сервера задайте `DATASET_PATH`, `OLLAMA_HOST`, `OLLAMA_MODEL`.
 Типові значення: `data`, `http://localhost:11434`, `qwen2.5:0.5b`.
@@ -262,6 +287,58 @@ $env:DATASET_PATH = (Resolve-Path 'data').Path
 $env:SEARCH_URL = 'http://localhost:8080'
 .\build\Release\search.exe 'sea adventure'
 ```
+
+## Git і перевірки перед комітом
+
+Зміни групуються за однією завершеною метою; пов'язані тести й налаштування
+збирання додаються разом із кодом. Перед фіксацією перевіряється проміжний
+стан проєкту. Повідомлення оформлюються за Conventional Commits.
+
+Необов'язкове встановлення наявних hooks для перевірки файлів і повідомлень:
+
+```text
+python -m pip install pre-commit
+pre-commit install
+pre-commit install --hook-type commit-msg
+```
+
+## Вимірювання та результати
+
+[Фактичні вимірювання та графіки](docs/results/README.md).
+
+Після запуску справжньої Ollama та сервера:
+
+```bash
+python tools/benchmark.py --dataset /absolute/path/to/D1.7GB --threads 1 2 3 4 --clients 1 2 4 8 --repeats 3
+```
+
+Для сервера на іншому порту задайте `--base http://localhost:8081`.
+Скрипт спочатку прогріває корпус і модель, потім зберігає сирі повтори в
+`docs/results/measurements.json`, `index.csv` і `throughput.csv`.
+Для throughput використовується однаковий запит `astronomy telescope`;
+до часу входять черга Ollama, генерація, пошук, фрагменти й HTTP.
+
+Графіки будуються стандартним matplotlib:
+
+```bash
+python -m pip install matplotlib
+python tools/plot_results.py
+```
+
+Збережена серія: 2 808 документів, 1 704 387 067 байтів; індексація з 1, 2, 3
+та 4 потоками, навантаження з 1, 2, 4 та 8 клієнтами, по три повтори кожної
+конфігурації. Перед серією виконано прогрівання, кеш файлової системи не
+очищувався; використовувалася справжня Ollama. Для throughput кожен клієнт
+виконує два запити; пропускна здатність — кількість завершених запитів,
+поділена на тривалість усього повтору. На графіках наведено медіани та діапазон
+мінімум–максимум, а не довірчі інтервали. Прискорення — T1/Tn,
+ефективність — (T1/Tn)/n. Час індексації береться із серверного `time_ms`;
+пошуковий throughput вимірюється клієнтом за повним HTTP-обміном.
+Параметри середовища збережено в `docs/results/environment.json`.
+Окрема контейнерна перевірка не включена до серії масштабованості.
+Порядок запусків, стан кешів і фонове навантаження впливають на порівняння.
+Після зміни корпусу або моделі оновіть протоколи й параметри середовища,
+повторіть вимірювання та побудуйте графіки.
 
 ## Джерела
 
