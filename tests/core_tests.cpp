@@ -90,9 +90,37 @@ void test_concurrent_index() {
     const auto scores = index.search({"fox", "dog", "fox"});
     check(scores.size() == 500, "Concurrent insert lost a document");
     for (unsigned i = 0; i < 500; ++i) {
-        check(scores.at(i) == 2, "Duplicate words affected score");
+        check(scores[i].first == i && scores[i].second == 2, "Duplicate words affected score");
     }
     check(index.search({"missing"}).empty(), "Unknown term matched documents");
+}
+
+void test_table_growth() {
+    // Thousands of distinct terms force repeated rehashing inside every shard
+    // while other threads insert and read concurrently.
+    InvertedIndex index;
+    constexpr unsigned documents = 200;
+    constexpr unsigned terms_per_document = 50;
+    {
+        ThreadPool pool(8);
+        for (unsigned d = 0; d < documents; ++d) {
+            pool.add_task([&, d]() {
+                std::string text;
+                for (unsigned t = 0; t < terms_per_document; ++t) {
+                    text += "w" + std::to_string(d * terms_per_document + t) + " shared ";
+                }
+                index.add_document(d, text);
+                index.search({"shared", "w0"});
+            });
+        }
+        pool.wait_all();
+    }
+    for (unsigned term = 0; term < documents * terms_per_document; ++term) {
+        const auto found = index.search({"w" + std::to_string(term)});
+        check(found.size() == 1 && found[0].first == term / terms_per_document,
+              "Term lost during rehash");
+    }
+    check(index.search({"shared"}).size() == documents, "Shared term lost postings");
 }
 
 void test_engine(const std::string& dataset) {
@@ -126,9 +154,10 @@ int main(int argc, char** argv) {
         check(argc == 2, "Expected fixture directory");
         test_pool();
         test_concurrent_index();
+        test_table_growth();
         test_engine(argv[1]);
-        std::cout
-            << "PASS: pool lifecycle, exception propagation, concurrent index, search, rebuild\n";
+        std::cout << "PASS: pool lifecycle, exception propagation, concurrent index, rehash, "
+                     "search, rebuild\n";
     } catch (const std::exception& error) {
         std::cerr << "FAIL: " << error.what() << '\n';
         return 1;
