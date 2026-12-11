@@ -39,9 +39,27 @@ classDiagram
     }
     class InvertedIndex {
         -Shard[32] shards
+        -hash(term) uint64
         +tokenize(text) vector
         +add_document(id, text)
         +search(terms) Scores
+    }
+    class Shard {
+        -shared_mutex mutex
+        -TermTable terms
+    }
+    class TermTable {
+        -Node*[] buckets
+        -size_t size
+        +get_or_insert(term, hash) postings
+        +find(term, hash) postings
+        -rehash()
+    }
+    class Node {
+        -string term
+        -uint64 hash
+        -DocumentId[] postings
+        -Node* next
     }
     class SearchEngine {
         -shared_mutex state_mutex
@@ -64,6 +82,9 @@ classDiagram
         +send(message)
     }
     SearchEngine *-- InvertedIndex
+    InvertedIndex *-- Shard
+    Shard *-- TermTable
+    TermTable *-- Node
     SearchEngine ..> ThreadPool : пул побудови
     OllamaClient *-- ThreadPool : FIFO, один потік
 ```
