@@ -21,6 +21,11 @@ if(BUILD_TESTING)
     target_link_libraries(core_tests PRIVATE search_core)
     add_test(NAME core_tests COMMAND core_tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
     set_tests_properties(core_tests PROPERTIES TIMEOUT 30)
+
+    add_executable(unit_tests tests/unit_tests.cpp)
+    target_link_libraries(unit_tests PRIVATE search_core)
+    add_test(NAME unit_tests COMMAND unit_tests)
+    set_tests_properties(unit_tests PROPERTIES TIMEOUT 120)
 endif()
 
 option(BUILD_NETWORK_APPS "Build HTTP server and CLI (requires dependencies)" ON)
@@ -83,4 +88,15 @@ add_executable(search src/search.cpp)
 target_link_libraries(search PRIVATE nlohmann_json::nlohmann_json cpr::cpr)
 if(MSVC)
     target_compile_options(search PRIVATE /utf-8 /EHsc)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(ollama_client_tests tests/ollama_client_tests.cpp src/OllamaClient.cpp)
+    target_link_libraries(ollama_client_tests PRIVATE
+        search_core
+        nlohmann_json::nlohmann_json
+        cpr::cpr
+    )
+    add_test(NAME ollama_client_tests COMMAND ollama_client_tests)
+    set_tests_properties(ollama_client_tests PROPERTIES TIMEOUT 120)
 endif()
