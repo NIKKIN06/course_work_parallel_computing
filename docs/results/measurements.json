@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-11-14T23:57:03.675011+00:00",
+  "recorded_at_utc": "2026-12-12T08:30:08.322002+00:00",
   "client_platform": "Windows-11-10.0.26200-SP0",
   "query": "astronomy telescope",
   "dataset": {
@@ -11,38 +11,74 @@
     {
       "threads": 1,
       "samples_ms": [
-        125394.916,
-        123017.216,
-        128587.2359
+        49919.9178,
+        57805.2785,
+        55407.0715
       ],
-      "median_ms": 125394.916
+      "median_ms": 55407.0715
     },
     {
       "threads": 2,
       "samples_ms": [
-        82465.9005,
-        67087.7078,
-        57921.3656
+        33031.2757,
+        34135.216,
+        35288.6574
       ],
-      "median_ms": 67087.7078
+      "median_ms": 34135.216
     },
     {
       "threads": 3,
       "samples_ms": [
-        48042.3934,
-        58518.1393,
-        88471.8766
+        30050.3327,
+        31707.3977,
+        32301.1697
       ],
-      "median_ms": 58518.1393
+      "median_ms": 31707.3977
     },
     {
       "threads": 4,
       "samples_ms": [
-        68252.3745,
-        87888.023,
-        56756.8293
+        31194.6689,
+        31373.5792,
+        33549.9602
       ],
-      "median_ms": 68252.3745
+      "median_ms": 31373.5792
+    },
+    {
+      "threads": 5,
+      "samples_ms": [
+        34878.4982,
+        37070.4684,
+        39063.887
+      ],
+      "median_ms": 37070.4684
+    },
+    {
+      "threads": 6,
+      "samples_ms": [
+        42424.0595,
+        43307.4437,
+        42061.9861
+      ],
+      "median_ms": 42424.0595
+    },
+    {
+      "threads": 7,
+      "samples_ms": [
+        42416.6344,
+        45114.536,
+        46297.2662
+      ],
+      "median_ms": 45114.536
+    },
+    {
+      "threads": 8,
+      "samples_ms": [
+        47154.2488,
+        49434.7396,
+        50707.1346
+      ],
+      "median_ms": 49434.7396
     }
   ],
   "throughput": [
@@ -51,96 +87,96 @@
       "runs": [
         {
           "requests": 2,
-          "seconds": 6.977515999999014,
-          "requests_per_second": 0.28663495719684234,
-          "mean_server_ms": 1420.0271
+          "seconds": 6.969914499999959,
+          "requests_per_second": 0.2869475658560821,
+          "mean_server_ms": 1420.6003500000002
         },
         {
           "requests": 2,
-          "seconds": 7.064547199999652,
-          "requests_per_second": 0.2831037776915269,
-          "mean_server_ms": 1456.0286999999998
+          "seconds": 6.904479100000117,
+          "requests_per_second": 0.2896670365762953,
+          "mean_server_ms": 1391.653
         },
         {
           "requests": 2,
-          "seconds": 6.979299799999353,
-          "requests_per_second": 0.2865616977795087,
-          "mean_server_ms": 1445.62115
+          "seconds": 6.873945499999991,
+          "requests_per_second": 0.29095371791935254,
+          "mean_server_ms": 1359.96
         }
       ],
-      "median_rps": 0.2865616977795087
+      "median_rps": 0.2896670365762953
     },
     {
       "clients": 2,
       "runs": [
         {
           "requests": 4,
-          "seconds": 7.261958500001128,
-          "requests_per_second": 0.5508155960956509,
-          "mean_server_ms": 1547.660725
+          "seconds": 7.467966400000023,
+          "requests_per_second": 0.5356210493930433,
+          "mean_server_ms": 1660.68075
         },
         {
           "requests": 4,
-          "seconds": 7.302507700000206,
-          "requests_per_second": 0.5477570396810245,
-          "mean_server_ms": 1595.732725
+          "seconds": 7.447721999999885,
+          "requests_per_second": 0.5370769746776345,
+          "mean_server_ms": 1636.49805
         },
         {
           "requests": 4,
-          "seconds": 7.188446900001509,
-          "requests_per_second": 0.5564484311623921,
-          "mean_server_ms": 1506.3998000000001
+          "seconds": 7.438280000000304,
+          "requests_per_second": 0.5377587291685492,
+          "mean_server_ms": 1663.75945
         }
       ],
-      "median_rps": 0.5508155960956509
+      "median_rps": 0.5370769746776345
     },
     {
       "clients": 4,
       "runs": [
         {
           "requests": 8,
-          "seconds": 7.832071900000301,
-          "requests_per_second": 1.0214410825313915,
-          "mean_server_ms": 1793.564175
+          "seconds": 8.318368100000043,
+          "requests_per_second": 0.9617270964481553,
+          "mean_server_ms": 2034.0335375
         },
         {
           "requests": 8,
-          "seconds": 7.8955960999992385,
-          "requests_per_second": 1.0132230548116274,
-          "mean_server_ms": 1799.7688875000001
+          "seconds": 8.458616299999903,
+          "requests_per_second": 0.9457811675415625,
+          "mean_server_ms": 2104.8067875
         },
         {
           "requests": 8,
-          "seconds": 7.792044700001497,
-          "requests_per_second": 1.026688155420677,
-          "mean_server_ms": 1762.083975
+          "seconds": 8.264498399999866,
+          "requests_per_second": 0.9679958314227672,
+          "mean_server_ms": 2006.939175
         }
       ],
-      "median_rps": 1.0214410825313915
+      "median_rps": 0.9617270964481553
     },
     {
       "clients": 8,
       "runs": [
         {
           "requests": 16,
-          "seconds": 9.86865089999992,
-          "requests_per_second": 1.6212955714139334,
-          "mean_server_ms": 2450.62593125
+          "seconds": 10.502709500000037,
+          "requests_per_second": 1.5234164098321432,
+          "mean_server_ms": 2748.765375
         },
         {
           "requests": 16,
-          "seconds": 9.852390100000775,
-          "requests_per_second": 1.6239714259790363,
-          "mean_server_ms": 2414.9522625
+          "seconds": 10.45101109999996,
+          "requests_per_second": 1.530952349672661,
+          "mean_server_ms": 2711.0828625
         },
         {
           "requests": 16,
-          "seconds": 9.9237463999998,
-          "requests_per_second": 1.6122943246514565,
-          "mean_server_ms": 2449.69135
+          "seconds": 10.537416399999984,
+          "requests_per_second": 1.5183987604399902,
+          "mean_server_ms": 2695.51720625
         }
       ],
-      "median_rps": 1.6212955714139334
+      "median_rps": 1.5234164098321432
     }
   ]
 }
